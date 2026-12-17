@@ -6,7 +6,7 @@ local VoxelArea = VoxelArea
 local PseudoRandom = PseudoRandom
 
 local content_ids = setmetatable({}, { __index = function(self, nodename)
-	local c_id = minetest.get_content_id(nodename)
+	local c_id = core.get_content_id(nodename)
 	self[nodename] = c_id
 	return c_id
 end })
@@ -281,19 +281,19 @@ sm_game.map_sectors = {
 
 local pcgrandom = PseudoRandom(os.time())
 
-minetest.register_on_generated(function(minp, maxp, seed)
-	--minetest.chat_send_all(string.format("minp=%s, maxp=%s", minetest.pos_to_string(minp), minetest.pos_to_string(maxp)))
+core.register_on_generated(function(minp, maxp, seed)
+	--core.chat_send_all(string.format("minp=%s, maxp=%s", core.pos_to_string(minp), core.pos_to_string(maxp)))
 	if minp.y ~= -32 or minp.x ~= -32 then
 		return
 	end
 
-	local vm, emin, emax = minetest.get_mapgen_object("voxelmanip")
+	local vm, emin, emax = core.get_mapgen_object("voxelmanip")
 	local area = VoxelArea:new({ MinEdge = assert(emin), MaxEdge = assert(emax) })
 	local data = vm:get_data()
 
 	local al = pcgrandom:next(1, #sm_game.map_sectors)
-	--minetest.chat_send_all(al)
-	--minetest.chat_send_all(dump(dump(minp)..", "..dump(maxp)))
+	--core.chat_send_all(al)
+	--core.chat_send_all(dump(dump(minp)..", "..dump(maxp)))
 	local border = sm_game.map_sectors[al].border
 
 	for index, nodes in ipairs(border) do
@@ -309,7 +309,7 @@ minetest.register_on_generated(function(minp, maxp, seed)
 	for _, e in ipairs(elements) do
 		for z = minp.z, maxp.z do
 			if z == minp.z + e.pos then
-				--minetest.chat_send_all("("..tostring(minp.z + e.pos)..")")
+				--core.chat_send_all("("..tostring(minp.z + e.pos)..")")
 				local count = 0
 				for _, node in ipairs(e.element) do
 					data[area:index(e.line, node.y, minp.z + e.pos + count)] = node.id

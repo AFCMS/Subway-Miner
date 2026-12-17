@@ -1,4 +1,4 @@
-local storage = minetest.get_mod_storage()
+local storage = core.get_mod_storage()
 
 ---@return integer
 function sm_game.api.get_highscore()
@@ -48,7 +48,7 @@ end
 
 ---@type table<string, true>
 ---@diagnostic disable-next-line: assign-type-mismatch
-sm_game.api.player_achievements = minetest.parse_json(storage:get_string("achievements")) or {}
+sm_game.api.player_achievements = core.parse_json(storage:get_string("achievements")) or {}
 
 ---@type table<string, achievement_definition>
 sm_game.api.achievements = {}
@@ -64,8 +64,8 @@ function sm_game.api.grant_achievement(name)
 	sm_game.api.player_achievements[name] = true
 end
 
-minetest.register_on_shutdown(function()
-	storage:set_string("achievements", assert(minetest.write_json(sm_game.api.player_achievements)))
+core.register_on_shutdown(function()
+	storage:set_string("achievements", assert(core.write_json(sm_game.api.player_achievements)))
 end)
 
 sm_game.api.register_achievement("first", {
