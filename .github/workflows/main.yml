@@ -2,9 +2,9 @@ name: Lint
 
 on:
   push:
-    branches: [master, eco]
+    branches: [master]
   pull_request:
-    branches: [master, eco]
+    branches: [master]
 
   workflow_dispatch:
 
