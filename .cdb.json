@@ -1,4 +1,5 @@
 {
+    "$schema": "https://content.luanti.org/api/cdb_schema",
     "type": "GAME",
     "title": "Subway Miner",
     "name": "subway_miner",
@@ -6,11 +7,10 @@
 	"dev_state": "BETA",
     "tags": ["jam_game_2021", "singleplayer"],
     "content_warnings": [],
-    "license": "GPL-3.0-or-later",
-    "media_license": "CC-BY-4.0",
+    "licenses": ["GPL-3.0-or-later", "CC-BY-4.0"],
     "long_description": null,
-    "repo": "https://github.com/AFCMS/Subway-Miner",
     "website": null,
+    "ai_disclosure": "ASSISTED",
     "issue_tracker": "https://github.com/AFCMS/Subway-Miner/issues",
     "forums": null
 }
