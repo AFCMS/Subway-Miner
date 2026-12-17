@@ -2,21 +2,31 @@ name: Lint
 
 on:
   push:
-    branches: [master]
+    branches: [master, eco]
   pull_request:
-    branches: [master]
+    branches: [master, eco]
 
   workflow_dispatch:
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   main:
+    name: Check Lua types
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Type Check Code Base
-        uses: mrcjkb/lua-typecheck-action@v0.1.1
+        uses: mrcjkb/lua-typecheck-action@08d5ead5db7b1c8457aa7a0e566240b680b34588 # v1.1.0
         with:
           checklevel: Warning
           directories: |
