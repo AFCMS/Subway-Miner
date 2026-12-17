@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ['**']
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Package and publish the game
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required to create the release and upload its ZIP.
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Create the game archive
+        shell: bash
+        env:
+          TZ: UTC
+        run: |
+          git archive --format=zip --prefix=subway_miner/ \
+            --output="$RUNNER_TEMP/subway_miner.zip" HEAD
+
+      - name: Publish the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create --verify-tag --generate-notes -- \
+            "$GITHUB_REF_NAME" "$RUNNER_TEMP/subway_miner.zip"
