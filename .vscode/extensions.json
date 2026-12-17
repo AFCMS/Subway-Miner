@@ -1,3 +1,5 @@
 {
-  "recommendations": ["sumneko.lua"]
+    "recommendations": [
+        "sumneko.lua"
+    ]
 }

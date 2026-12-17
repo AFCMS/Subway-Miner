@@ -1,19 +1,19 @@
 --this is used to generate a item entities
-minetest.register_craftitem("sm_mapnodes:mese", {
+core.register_craftitem("sm_mapnodes:mese", {
 	description = "Mese Crystal",
 	inventory_image = "default_mese_crystal.png",
 })
 
-minetest.register_craftitem("sm_mapnodes:pick", {
+core.register_craftitem("sm_mapnodes:pick", {
 	description = "Pick",
 	inventory_image = "default_tool_diamondpick.png",
 })
 
-minetest.register_entity("sm_mapnodes:mese_coin", {
+core.register_entity("sm_mapnodes:mese_coin", {
 	initial_properties = {
 		visual = "wielditem",
 		wield_item = "sm_mapnodes:mese",
-		glow = minetest.LIGHT_MAX,
+		glow = core.LIGHT_MAX,
 		visual_size = { x = 0.2, y = 0.2 },
 		automatic_rotate = math.pi * 0.5 * 0.2 / 0.3,
 		pointable = false,
@@ -21,7 +21,7 @@ minetest.register_entity("sm_mapnodes:mese_coin", {
 	},
 })
 
-minetest.register_entity("sm_mapnodes:pick", {
+core.register_entity("sm_mapnodes:pick", {
 	initial_properties = {
 		hp_max               = 1,
 		visual               = "wielditem",

@@ -8,7 +8,7 @@ local minetest = minetest
 --2: jump avoidable obstacle
 --3: sneak avoidable obstacle
 
-minetest.register_node("sm_mapnodes:gravel",{
+core.register_node("sm_mapnodes:gravel",{
 	description = "Gravel",
 	tiles = {"default_gravel.png^[colorize:#1c1c2f:150"},
 	groups = {environment_block = 1},
@@ -17,7 +17,7 @@ minetest.register_node("sm_mapnodes:gravel",{
 	drop = "",
 })
 
-minetest.register_node("sm_mapnodes:gravel2",{
+core.register_node("sm_mapnodes:gravel2",{
 	description = "Gravel2",
 	tiles = {"default_gravel.png^[brighten"},
 	groups = {environment_block = 1},
@@ -26,7 +26,7 @@ minetest.register_node("sm_mapnodes:gravel2",{
 	drop = "",
 })
 
-minetest.register_node("sm_mapnodes:rail", {
+core.register_node("sm_mapnodes:rail", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_rail.obj",
 	tiles = {"sm_mapnodes_rail.png"},
@@ -41,7 +41,7 @@ minetest.register_node("sm_mapnodes:rail", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:bumper", {
+core.register_node("sm_mapnodes:bumper", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_bumper.obj",
 	tiles = {"sm_mapnodes_bumper.png"},
@@ -57,7 +57,7 @@ minetest.register_node("sm_mapnodes:bumper", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:bumper2", {
+core.register_node("sm_mapnodes:bumper2", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_bumper2.obj",
 	tiles = {"sm_mapnodes_bumper2.png"},
@@ -73,7 +73,7 @@ minetest.register_node("sm_mapnodes:bumper2", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:train_1", {
+core.register_node("sm_mapnodes:train_1", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_train1.obj",
 	tiles = {"sm_mapnodes_train1.png"},
@@ -89,7 +89,7 @@ minetest.register_node("sm_mapnodes:train_1", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:train_2", {
+core.register_node("sm_mapnodes:train_2", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_train2.obj",
 	tiles = {"sm_mapnodes_train2.png"},
@@ -105,7 +105,7 @@ minetest.register_node("sm_mapnodes:train_2", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:train_3", {
+core.register_node("sm_mapnodes:train_3", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_train3.obj",
 	tiles = {"sm_mapnodes_train3.png"},
@@ -121,7 +121,7 @@ minetest.register_node("sm_mapnodes:train_3", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:wagon_1", {
+core.register_node("sm_mapnodes:wagon_1", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_wagon1.obj",
 	tiles = {"sm_mapnodes_wagon1.png"},
@@ -137,7 +137,7 @@ minetest.register_node("sm_mapnodes:wagon_1", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:wagon_2", {
+core.register_node("sm_mapnodes:wagon_2", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_wagon2.obj",
 	tiles = {"sm_mapnodes_wagon2.png"},
@@ -153,7 +153,7 @@ minetest.register_node("sm_mapnodes:wagon_2", {
 	},
 })
 
-minetest.register_node("sm_mapnodes:wagon_3", {
+core.register_node("sm_mapnodes:wagon_3", {
 	drawtype = "mesh",
 	mesh = "sm_mapnodes_wagon3.obj",
 	tiles = {"sm_mapnodes_wagon3.png"},
@@ -172,15 +172,15 @@ minetest.register_node("sm_mapnodes:wagon_3", {
 
 --DECO BLOCKS
 
-minetest.register_node("sm_mapnodes:cobble", {
+core.register_node("sm_mapnodes:cobble", {
 	tiles = {"default_cobble.png"},
 })
 
-minetest.register_node("sm_mapnodes:sand", {
+core.register_node("sm_mapnodes:sand", {
 	tiles = {"default_sand.png"},
 })
 
-minetest.register_node("sm_mapnodes:cobble_wall", {
+core.register_node("sm_mapnodes:cobble_wall", {
 	drawtype = "nodebox",
 	node_box = {
 		type = "connected",
@@ -207,7 +207,7 @@ minetest.register_node("sm_mapnodes:cobble_wall", {
 	walkable = true,
 })
 
-minetest.register_node("sm_mapnodes:fence_wood", {
+core.register_node("sm_mapnodes:fence_wood", {
 	drawtype = "nodebox",
 	node_box = {
 		type = "connected",
@@ -228,7 +228,7 @@ minetest.register_node("sm_mapnodes:fence_wood", {
 	groups = {fence = 1},
 })
 
-minetest.register_node("sm_mapnodes:post_light", {
+core.register_node("sm_mapnodes:post_light", {
 	drawtype = "nodebox",
 	node_box = {
 		type = "fixed",
@@ -246,6 +246,6 @@ minetest.register_node("sm_mapnodes:post_light", {
 		"default_fence_wood.png^default_mese_post_light_side.png^[makealpha:0,0,0",
 	},
 	use_texture_alpha = "opaque",
-	light_source = minetest.LIGHT_MAX,
+	light_source = core.LIGHT_MAX,
 	sunlight_propagates = true,
 })

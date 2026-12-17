@@ -4,10 +4,16 @@
     "title": "Subway Miner",
     "name": "subway_miner",
     "short_description": "A Subway Surfer inspired game",
-	"dev_state": "BETA",
-    "tags": ["jam_game_2021", "singleplayer"],
+    "dev_state": "BETA",
+    "tags": [
+        "jam_game_2021",
+        "singleplayer"
+    ],
     "content_warnings": [],
-    "licenses": ["GPL-3.0-or-later", "CC-BY-4.0"],
+    "licenses": [
+        "GPL-3.0-or-later",
+        "CC-BY-4.0"
+    ],
     "long_description": null,
     "website": null,
     "ai_disclosure": "ASSISTED",

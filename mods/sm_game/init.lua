@@ -1,11 +1,11 @@
-minetest.log("action", "[sm_game] loading...")
+core.log("action", "[sm_game] loading...")
 
 --make API functions local for better performances
 local minetest = minetest
 local Settings = Settings
 
-local C = minetest.colorize
-local F = minetest.formspec_escape
+local C = core.colorize
+local F = core.formspec_escape
 
 local vector = vector
 local math = math
@@ -16,9 +16,9 @@ local pairs = pairs
 local tonumber = tonumber
 local tostring = tostring
 
-local modpath = minetest.get_modpath("sm_game")
+local modpath = core.get_modpath("sm_game")
 
-local setting_file = Settings(minetest.get_worldpath() .. "/sm_game.conf")
+local setting_file = Settings(core.get_worldpath() .. "/sm_game.conf")
 
 local settings = {
 	music = setting_file:get_bool("subwayminer.music", true),
@@ -29,14 +29,14 @@ local function save_settings()
 	setting_file:set_bool("subwayminer.music", settings.music)
 	setting_file:set("subwayminer.speed_clipping", settings.speed_clipping)
 	if setting_file:write() then
-		minetest.log("action", "[sm_game] Config file saved sucesfully")
+		core.log("action", "[sm_game] Config file saved sucesfully")
 	else
-		minetest.log("action", "[sm_game] Saving config file failed!")
+		core.log("action", "[sm_game] Saving config file failed!")
 	end
 end
 
 --the game can't be played in multiplayer
-if not minetest.is_singleplayer() then
+if not core.is_singleplayer() then
 	error("This game isn't intended to be played in multiplayer!")
 end
 
@@ -44,19 +44,19 @@ end
 --switch the mab backend to RAM only
 --this is an ugly hack
 --TODO: remove after 5.7 release
-local worldmt = Settings(minetest.get_worldpath() .. "/world.mt")
+local worldmt = Settings(core.get_worldpath() .. "/world.mt")
 if worldmt:get("backend") ~= "dummy" then
 	worldmt:set("backend", "dummy")
 	worldmt:write()
-	minetest.log("action", "[sm_game] Changed map backend to RAM only (Dummy), forcing restart")
-	--minetest.request_shutdown("Initial world setup complete, please reconnect", true, 0)
-	minetest.register_on_joinplayer(function()
-		minetest.kick_player("singleplayer", "\nInitial world setup complete, please reconnect")
+	core.log("action", "[sm_game] Changed map backend to RAM only (Dummy), forcing restart")
+	--core.request_shutdown("Initial world setup complete, please reconnect", true, 0)
+	core.register_on_joinplayer(function()
+		core.kick_player("singleplayer", "\nInitial world setup complete, please reconnect")
 	end)
 end
 
 
---local storage = minetest.get_mod_storage()
+--local storage = core.get_mod_storage()
 
 local init_pos = vector.new(0, 1, -30910)
 
@@ -117,8 +117,8 @@ local data = sm_game.data
 local cache_player
 --local cache_chunk
 
---function minetest.chat_send_player() return end
---function minetest.chat_send_all() return end
+--function core.chat_send_player() return end
+--function core.chat_send_all() return end
 
 
 --local animation_speed = 30
@@ -146,7 +146,7 @@ local loading_formspec = table.concat({
 	"hypertext[0,0;20,10;loading;<global valign=middle halign=center size=50 color=#58AFB9><b>Loading...</b>]",
 })
 
-minetest.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(player)
 	cache_player = player
 	sm_game.player = player
 	cache_player:set_pos(init_pos)
@@ -217,7 +217,7 @@ minetest.register_on_joinplayer(function(player)
 		alignment     = { x = 0, y = -1.3 },
 		text          = "",
 		style         = 1,
-		size          = { x = 7 },
+		size          = { x = 7, y = 7 },
 		number        = 0xFFFFFF,
 		z_index       = 100,
 	})
@@ -242,10 +242,10 @@ minetest.register_on_joinplayer(function(player)
 		z_index       = 100,
 	})]]
 
-	minetest.show_formspec("singleplayer", "sm_game:loading", loading_formspec)
+	core.show_formspec("singleplayer", "sm_game:loading", loading_formspec)
 end)
 
-minetest.register_entity("sm_game:player", {
+core.register_entity("sm_game:player", {
 	initial_properties = {
 		visual = "sprite",
 		textures = { "blank.png" },
@@ -332,7 +332,7 @@ end
 
 local has_started = false
 
-minetest.after(2, function()
+core.after(2, function()
 	has_started = true
 end)
 
@@ -491,26 +491,26 @@ local function get_end_formspec(score, is_highscore, playtime, achievements)
 end
 
 --close the game if the player try to quit the loading formspec
-minetest.register_on_player_receive_fields(function(player, formname, fields)
+core.register_on_player_receive_fields(function(player, formname, fields)
 	if formname == "sm_game:loading" and fields.quit then
-		minetest.request_shutdown()
+		core.request_shutdown()
 	elseif formname == "sm_game:menu" then
 		if fields.quit then
-			minetest.request_shutdown()
+			core.request_shutdown()
 		elseif fields.play then
-			minetest.close_formspec("singleplayer", "sm_game:menu")
+			core.close_formspec("singleplayer", "sm_game:menu")
 			sm_game.set_state("game_loading", { init_gametime = os.time() })
 			cache_player:set_animation(model_animations["stand"], 40, 0)
 		elseif fields.options then
-			minetest.show_formspec("singleplayer", "sm_game:menu", get_main_menu("options"))
+			core.show_formspec("singleplayer", "sm_game:menu", get_main_menu("options"))
 		elseif fields.back then
-			minetest.show_formspec("singleplayer", "sm_game:menu", get_main_menu("main"))
+			core.show_formspec("singleplayer", "sm_game:menu", get_main_menu("main"))
 		elseif fields.infos then
-			minetest.show_formspec("singleplayer", "sm_game:menu", get_main_menu("infos"))
+			core.show_formspec("singleplayer", "sm_game:menu", get_main_menu("infos"))
 		elseif fields.help then
-			minetest.show_formspec("singleplayer", "sm_game:menu", get_main_menu("help"))
+			core.show_formspec("singleplayer", "sm_game:menu", get_main_menu("help"))
 		elseif fields.game_ok then
-			minetest.show_formspec("singleplayer", "sm_game:menu", get_main_menu("main"))
+			core.show_formspec("singleplayer", "sm_game:menu", get_main_menu("main"))
 		elseif fields.option_music == "false" then
 			settings.music = false
 		elseif fields.option_music == "true" then
@@ -524,40 +524,40 @@ minetest.register_on_player_receive_fields(function(player, formname, fields)
 		elseif fields.option_save then
 			save_settings()
 		elseif fields.option_speed_clipping then
-			local e = minetest.explode_scrollbar_event(fields.option_speed_clipping)
+			local e = core.explode_scrollbar_event(fields.option_speed_clipping)
 			if e.type == "CHG" then
 				settings.speed_clipping = e.value
 			end
 		elseif fields.help_txt == "action:link_github" then
-			minetest.chat_send_all(C("green", "Source Code: https://github.com/AFCMS/Subway-Miner"))
+			core.chat_send_all(C("green", "Source Code: https://github.com/AFCMS/Subway-Miner"))
 		end
 	end
 end)
 
-minetest.register_globalstep(function(dtime)
+core.register_globalstep(function(dtime)
 	if cache_player and has_started then
 		local gamestate = sm_game.data.state
 		local attach = cache_player:get_attach()
 		local pos = cache_player:get_pos()
 
 		--cache_chunk = vector.floor(vector.divide(pos, vector.new(80, 80, 80)))
-		--minetest.chat_send_all(dump(cache_chunk))
+		--core.chat_send_all(dump(cache_chunk))
 
 		local infos = sm_game.data.infos
 
 		if gamestate == "loading" then
 			if attach then
 				sm_game.set_state("menu")
-				--minetest.close_formspec("singleplayer", "sm_game:loading")
-				minetest.after(0, function()
-					minetest.show_formspec("singleplayer", "sm_game:menu", get_main_menu("main"))
+				--core.close_formspec("singleplayer", "sm_game:loading")
+				core.after(0, function()
+					core.show_formspec("singleplayer", "sm_game:menu", get_main_menu("main"))
 				end)
 			else
 				cache_player:set_pos(init_pos)
-				attach = minetest.add_entity(init_pos, "sm_game:player")
+				attach = core.add_entity(init_pos, "sm_game:player")
 				cache_player:set_attach(assert(attach), "", vector.new(0, -5, 0), vector.new(0, 0, 0))
 
-				local itementity = minetest.add_entity(init_pos, "sm_mapnodes:pick")
+				local itementity = core.add_entity(init_pos, "sm_mapnodes:pick")
 				assert(itementity):set_attach(cache_player, "Arm_Right", vector.new(0, 5.5, 3), vector.new(-90, 225, 90))
 			end
 			cache_player:set_animation(model_animations["stand"], 40, 0)
@@ -573,7 +573,7 @@ minetest.register_globalstep(function(dtime)
 				cache_player:set_look_horizontal(0)
 				cache_player:set_look_vertical(0)
 				if settings.music and not infos.music_handler then
-					infos.music_handler = minetest.sound_play({
+					infos.music_handler = core.sound_play({
 						name = "sm_game_game_music"
 					},
 						{
@@ -582,14 +582,14 @@ minetest.register_globalstep(function(dtime)
 							loop = true
 						}, false)
 				end
-				minetest.after(1, function()
-					minetest.sound_play({ name = "sm_game_wait" }, { to_player = "singleplayer" }, true)
+				core.after(1, function()
+					core.sound_play({ name = "sm_game_wait" }, { to_player = "singleplayer" }, true)
 				end)
-				minetest.after(2, function()
-					minetest.sound_play({ name = "sm_game_wait" }, { to_player = "singleplayer" }, true)
+				core.after(2, function()
+					core.sound_play({ name = "sm_game_wait" }, { to_player = "singleplayer" }, true)
 				end)
-				minetest.after(3, function()
-					minetest.sound_play({ name = "sm_game_wait", pitch = 1.5 }, { to_player = "singleplayer" }, true)
+				core.after(3, function()
+					core.sound_play({ name = "sm_game_wait", pitch = 1.5 }, { to_player = "singleplayer" }, true)
 				end)
 				infos.is_sound = true
 			end
@@ -618,9 +618,9 @@ minetest.register_globalstep(function(dtime)
 
 			if not attach then
 
-				minetest.log("error", "[sm_game] ATTACH NOT FOUND!, creating new attachment!")
+				core.log("error", "[sm_game] ATTACH NOT FOUND!, creating new attachment!")
 
-				attach = minetest.add_entity(init_pos, "sm_game:player")
+				attach = core.add_entity(init_pos, "sm_game:player")
 				cache_player:set_attach(assert(attach), "", vector.new(0, -5, 0), vector.new(0, 0, 0))
 			end
 
@@ -658,10 +658,10 @@ minetest.register_globalstep(function(dtime)
 				end
 			end
 
-			for _, obj in pairs(minetest.get_objects_inside_radius(pos, 0.9)) do
+			for _, obj in pairs(core.get_objects_inside_radius(pos, 0.9)) do
 				local ent = obj:get_luaentity()
 				if ent and ent.name == "sm_mapnodes:mese_coin" then
-					minetest.add_particlespawner({
+					core.add_particlespawner({
 						amount = 20,
 						time = 0.1,
 						minpos = pos,
@@ -683,10 +683,10 @@ minetest.register_globalstep(function(dtime)
 						vertical = false,
 						texture = "default_mese_crystal.png",
 						playername = "singleplayer",
-						glow = minetest.LIGHT_MAX,
+						glow = core.LIGHT_MAX,
 					})
 					obj:remove()
-					minetest.sound_play({ name = "sm_game_coin" }, { to_player = "singleplayer" }, true)
+					core.sound_play({ name = "sm_game_coin" }, { to_player = "singleplayer" }, true)
 					infos.coins_count = infos.coins_count + 1
 				end
 			end
@@ -697,9 +697,9 @@ minetest.register_globalstep(function(dtime)
 				cache_player:set_animation(model_animations["walk"], 40, 0)
 			end
 
-			infos.nodes.inside = minetest.get_node(vector.new(infos.line, 1, pos.z)).name
+			infos.nodes.inside = core.get_node(vector.new(infos.line, 1, pos.z)).name
 
-			local obstacle_state = minetest.get_item_group(infos.nodes.inside, "obstacle")
+			local obstacle_state = core.get_item_group(infos.nodes.inside, "obstacle")
 
 			if obstacle_state ~= 0 then
 				local is_crash = false
@@ -725,7 +725,7 @@ minetest.register_globalstep(function(dtime)
 					local sh = infos.music_handler
 
 					--remove all existing coins
-					for _, l in pairs(minetest.luaentities) do
+					for _, l in pairs(core.luaentities) do
 						if l.name == "sm_mapnodes:mese_coin" then
 							l.object:remove()
 						end
@@ -753,7 +753,7 @@ minetest.register_globalstep(function(dtime)
 						table.insert(achievements, "1000coins")
 					end
 
-					--minetest.chat_send_all(obstacle_state)
+					--core.chat_send_all(obstacle_state)
 
 					if not sm_game.api.player_achievements["death_train"] and obstacle_state == 2 then
 						table.insert(achievements, "death_train")
@@ -786,7 +786,7 @@ minetest.register_globalstep(function(dtime)
 				cache_player:hud_change(data.hud_ids.title_bg, "text", "sm_game_title_hud.png")
 				cache_player:set_animation(model_animations["lay"], 40, 0)
 				if settings.music and infos.music_handler then
-					minetest.sound_fade(infos.music_handler, 4, 0)
+					core.sound_fade(infos.music_handler, 4, 0)
 					infos.music_handler = nil
 				end
 				--[[if infos.high_score then
@@ -796,7 +796,7 @@ minetest.register_globalstep(function(dtime)
 				infos.is_hud_shown = true
 			end
 			if not infos.is_emerging then
-				minetest.emerge_area(init_pos, init_pos, function(blockpos, action, calls_remaining, param)
+				core.emerge_area(init_pos, init_pos, function(blockpos, action, calls_remaining, param)
 					if sm_game.data.state == "game_end" then
 						sm_game.data.infos.is_emerged = true
 					end
@@ -816,7 +816,7 @@ minetest.register_globalstep(function(dtime)
 					--cache_player:hud_change(data.hud_ids.subtitle, "text", "")
 					cache_player:hud_change(data.hud_ids.title_bg, "text", "blank.png")
 					sm_game.set_state("menu")
-					minetest.show_formspec("singleplayer", "sm_game:menu",
+					core.show_formspec("singleplayer", "sm_game:menu",
 						get_end_formspec(infos.score, infos.high_score, infos.playtime, infos.achievements))
 				end
 			end
@@ -824,7 +824,7 @@ minetest.register_globalstep(function(dtime)
 	end
 end)
 
-minetest.register_abm({
+core.register_abm({
 	label = "Coins Spawning",
 	nodenames = { "sm_mapnodes:rail" },
 	interval = 3,
@@ -833,7 +833,7 @@ minetest.register_abm({
 	max_y = 1,
 	action = function(pos, node, active_object_count, active_object_count_wider)
 		if data.state == "game" then
-			minetest.add_entity(pos, "sm_mapnodes:mese_coin")
+			core.add_entity(pos, "sm_mapnodes:mese_coin")
 		end
 	end,
 })
@@ -842,4 +842,4 @@ dofile(modpath .. "/storage.lua")
 dofile(modpath .. "/builtin_modifications.lua")
 dofile(modpath .. "/mapgen.lua")
 
-minetest.log("action", "[sm_game] loaded sucessfully")
+core.log("action", "[sm_game] loaded sucessfully")
