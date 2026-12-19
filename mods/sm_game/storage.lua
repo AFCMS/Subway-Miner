@@ -61,12 +61,16 @@ end
 
 ---@param name string
 function sm_game.api.grant_achievement(name)
-	sm_game.api.player_achievements[name] = true
+	if sm_game.achievements_enabled then
+		sm_game.api.player_achievements[name] = true
+	end
 end
 
-core.register_on_shutdown(function()
-	storage:set_string("achievements", assert(core.write_json(sm_game.api.player_achievements)))
-end)
+if sm_game.achievements_enabled then
+	core.register_on_shutdown(function()
+		storage:set_string("achievements", assert(core.write_json(sm_game.api.player_achievements)))
+	end)
+end
 
 sm_game.api.register_achievement("first", {
 	icon = "default_mese_crystal.png",

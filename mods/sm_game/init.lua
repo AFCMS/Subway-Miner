@@ -61,6 +61,7 @@ end
 local init_pos = vector.new(0, 1, -30910)
 
 sm_game = {
+	achievements_enabled = false,
 	data = {
 		state = "loading",
 		infos = {},
@@ -417,12 +418,15 @@ local function get_main_menu(page)
 				"<mono>Playcount:    " .. string.format("%06.f", sm_game.api.get_playcount()) .. "</mono>\n",
 				"<mono>Playtime:     " .. format_duration(sm_game.api.get_playtime()) .. "</mono>\n",
 			})),
-			"scrollbar[19,5;0.25,6;vertical;ascroll;0]",
-			--"scroll_container[13,5;5,".. 1.2*c_entries(sm_game.api.achievements) ..";ascroll;vertical;0.1]",
-			"scroll_container[13,5;5,6;ascroll;vertical;0.1]",
-			achievements_list(),
-			"scroll_container_end[]",
 		})
+		if sm_game.achievements_enabled then
+			form = form .. table.concat({
+				"scrollbar[19,5;0.25,6;vertical;ascroll;0]",
+				"scroll_container[13,5;5,6;ascroll;vertical;0.1]",
+				achievements_list(),
+				"scroll_container_end[]",
+			})
+		end
 		return form
 	elseif page == "options" then
 		local form = main_menu_header
@@ -484,7 +488,7 @@ local function get_end_formspec(score, is_highscore, playtime, achievements)
 			is_highscore and "<style color=#2AFF00><center><b>New Highscore!</b></center></style>" or "\n",
 			"<mono>Score:        " .. string.format("%06.f", score) .. "</mono>\n",
 			"<mono>Playtime:     " .. format_duration(playtime) .. "</mono>\n",
-			dump(achievements)
+			achievements and dump(achievements) or "",
 		})),
 		"button[9,11;2,1;game_ok;Ok]",
 	})
@@ -520,7 +524,9 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			sm_game.api.set_playtime(0)
 			sm_game.api.set_playcount(0)
 			sm_game.api.set_coin_count(0)
-			sm_game.api.player_achievements = {}
+			if sm_game.achievements_enabled then
+				sm_game.api.player_achievements = {}
+			end
 		elseif fields.option_save then
 			save_settings()
 		elseif fields.option_speed_clipping then
@@ -533,6 +539,39 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		end
 	end
 end)
+
+local function award_run_achievements(coins_count, obstacle_state)
+	if not sm_game.achievements_enabled then
+		return nil
+	end
+
+	local achievements = {}
+	local unlocked = sm_game.api.player_achievements
+
+	if not unlocked["first"] then
+		table.insert(achievements, "first")
+	end
+	if not unlocked["adict"] and sm_game.api.get_playcount() >= 100 then
+		table.insert(achievements, "adict")
+	end
+	if not unlocked["100coins"] and coins_count >= 100 then
+		table.insert(achievements, "100coins")
+	end
+	if not unlocked["1000coins"] and coins_count >= 1000 then
+		table.insert(achievements, "1000coins")
+	end
+	if not unlocked["death_train"] and obstacle_state == 2 then
+		table.insert(achievements, "death_train")
+	end
+	if not unlocked["death_bumber"] and obstacle_state == 3 then
+		table.insert(achievements, "death_bumber")
+	end
+
+	for _, name in ipairs(achievements) do
+		sm_game.api.grant_achievement(name)
+	end
+	return achievements
+end
 
 core.register_globalstep(function(dtime)
 	if cache_player and has_started then
@@ -731,49 +770,13 @@ core.register_globalstep(function(dtime)
 						end
 					end
 
-					--calculate achievements
-
-					local achievements = {}
-
-					local playcount = sm_game.api.get_playcount()
-
-					if not sm_game.api.player_achievements["first"] then
-						table.insert(achievements, "first")
-					end
-
-					if not sm_game.api.player_achievements["adict"] and playcount >= 100 then
-						table.insert(achievements, "adict")
-					end
-
-					if not sm_game.api.player_achievements["100coins"] and infos.coins_count >= 100 then
-						table.insert(achievements, "100coins")
-					end
-
-					if not sm_game.api.player_achievements["1000coins"] and infos.coins_count >= 1000 then
-						table.insert(achievements, "1000coins")
-					end
-
-					--core.chat_send_all(obstacle_state)
-
-					if not sm_game.api.player_achievements["death_train"] and obstacle_state == 2 then
-						table.insert(achievements, "death_train")
-					end
-
-					if not sm_game.api.player_achievements["death_bumber"] and obstacle_state == 3 then
-						table.insert(achievements, "death_bumber")
-					end
-
-					for _, n in ipairs(achievements) do
-						sm_game.api.grant_achievement(n)
-					end
-
 					sm_game.set_state("game_end", {
 						playtime = os.time() - infos.init_gametime,
 						score = infos.coins_count,
 						high_score = is_highscore,
 						init_gametime = os.time(),
 						music_handler = sh,
-						achievements = achievements,
+						achievements = award_run_achievements(infos.coins_count, obstacle_state),
 					})
 				end
 			end
