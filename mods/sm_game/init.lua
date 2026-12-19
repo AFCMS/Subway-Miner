@@ -71,6 +71,7 @@ sm_game = {
 }
 
 local sm_game = sm_game
+local slide_duration = 0.5
 
 local default_infos = {
 	menu = {
@@ -88,7 +89,8 @@ local default_infos = {
 		target_height = 0.5,
 		height = 0.5,
 		direction = nil,
-		is_sneaking = false,
+		slide_time_remaining = 0,
+		sneak_held = false,
 		is_jumping = false,
 		is_moving = false,
 		nodes = {
@@ -407,7 +409,7 @@ local function get_main_menu(page)
 			"button[8,8;4,1;help;Help]",
 			"button[8,9;4,1;infos;Infos]",
 			"button[8,10;4,1;quit;Quit]",
-			"model[0.75,0.5;7,11;playermodel;character.b3d;character.png;0,200;false;false;0,79]",
+			"model[0.75,0.5;7,11;playermodel;character.b3d;character.png;0,200;false;false;0,79;40]",
 			--"image[13,1;5,1;"..F("sm_game_score_hud.png^[brighten").."]",
 			--"image[13,1;1,1;"..F("default_mese_crystal.png").."]",
 			--"label[13,1;ggg]",
@@ -470,7 +472,7 @@ local function get_main_menu(page)
 				"Your speed increase with time.\n",
 				"Move between lines using the left and right keys.\n",
 				"Use the jump key to jump above small barriers.\n",
-				"Use the sneak key to go under high barriers.\n\n",
+				"Tap the sneak key to slide under high barriers.\n\n",
 				"You should turn on 3rd person view.\n",
 			})),
 			"button[0,0;2,1;back;Back]",
@@ -663,8 +665,12 @@ core.register_globalstep(function(dtime)
 				cache_player:set_attach(assert(attach), "", vector.new(0, -5, 0), vector.new(0, 0, 0))
 			end
 
-			if not infos.is_moving and not infos.is_sneaking and not infos.is_jumping then
-				local ctrl = cache_player:get_player_control()
+			local ctrl = cache_player:get_player_control()
+			local sneak_pressed = ctrl.sneak and not infos.sneak_held
+			infos.sneak_held = ctrl.sneak
+			infos.slide_time_remaining = math.max(0, infos.slide_time_remaining - dtime)
+
+			if not infos.is_moving and not infos.is_jumping then
 				if ctrl.right then
 					if is_line_valid(infos.target_line + 1) then
 						infos.target_line = infos.target_line + 1
@@ -673,29 +679,16 @@ core.register_globalstep(function(dtime)
 					if is_line_valid(infos.target_line - 1) then
 						infos.target_line = infos.target_line - 1
 					end
-				elseif ctrl.sneak then
-					infos.is_sneaking = true
-					infos.sneak_timeout = os.clock()
-				elseif ctrl.jump then
+				elseif sneak_pressed and infos.slide_time_remaining == 0 then
+					infos.slide_time_remaining = slide_duration
+				elseif ctrl.jump and infos.slide_time_remaining == 0 then
 					infos.is_jumping = true
 					infos.target_height = 2
 				end
 			end
 
-			if infos.is_sneaking then
-				--cache_player:set_eye_offset(vector.zero(), vector.new(0, -10, 0))
-				cache_player:set_properties({ eye_height = 0.1 })
-			else
-				--cache_player:set_eye_offset(vector.zero(), vector.zero())
-				cache_player:set_properties({ eye_height = 0.4 })
-			end
-
-			if infos.is_sneaking then
-				if os.clock() > infos.sneak_timeout + 0.5 then
-					infos.is_sneaking = false
-					infos.sneak_timeout = nil
-				end
-			end
+			local is_sliding = infos.slide_time_remaining > 0
+			cache_player:set_properties({ eye_height = is_sliding and 0.1 or 0.4 })
 
 			for _, obj in pairs(core.get_objects_inside_radius(pos, 0.9)) do
 				local ent = obj:get_luaentity()
@@ -730,10 +723,11 @@ core.register_globalstep(function(dtime)
 				end
 			end
 
-			if sm_game.data.infos.is_sneaking then
-				cache_player:set_animation(model_animations["lay"], 40, 0)
-			else
-				cache_player:set_animation(model_animations["walk"], 40, 0)
+			local animation = is_sliding and "lay" or "walk"
+			-- Resending the same animation restarts it on the client.
+			if infos.animation ~= animation then
+				cache_player:set_animation(model_animations[animation], 40, 0)
+				infos.animation = animation
 			end
 
 			infos.nodes.inside = core.get_node(vector.new(infos.line, 1, pos.z)).name
@@ -749,7 +743,7 @@ core.register_globalstep(function(dtime)
 						is_crash = true
 					end
 				elseif obstacle_state == 3 then
-					if not infos.is_sneaking then
+					if not is_sliding then
 						is_crash = true
 					end
 				end
