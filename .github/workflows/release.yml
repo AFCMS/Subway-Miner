@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ["**"]
+    tags: ['**']
 
 permissions: {}
 
@@ -38,4 +38,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create --verify-tag --generate-notes -- \
-            "v$GITHUB_REF_NAME" "$RUNNER_TEMP/subway_miner.zip"
+            "$GITHUB_REF_NAME" "$RUNNER_TEMP/subway_miner.zip"
